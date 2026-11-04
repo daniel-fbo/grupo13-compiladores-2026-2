@@ -14,6 +14,18 @@ while (j < 3) {
     j++;
 }
 
+// do-while: o corpo roda pelo menos uma vez, mesmo com a condicao falsa
+int tentativas = 0;
+
+do {
+    tentativas++;
+    printf("tentativa %d\n", tentativas);
+} while (tentativas < 3);
+
+do {
+    printf("rodou uma vez com a condicao falsa\n");
+} while (0);
+
 // for classico 
 for (int k = 0; k < 5; k++) {
     printf("k vale %d\n", k);

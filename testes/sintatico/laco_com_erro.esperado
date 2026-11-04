@@ -1,0 +1,3 @@
+Erro sintatico na linha 2: esperado 'identificador' antes de ';'
+testes/sintatico/laco_com_erro.c: 1 erro(s) encontrado(s)
+[codigo de saida: 1]

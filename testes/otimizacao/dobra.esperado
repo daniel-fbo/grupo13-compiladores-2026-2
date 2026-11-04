@@ -1,0 +1,29 @@
+   3  decl int x
+   3    int 14
+   4  decl float f
+   4    float 4
+   5  decl int neg
+   5    int 3
+   6  decl int cmp
+   6    int 0
+   7  decl int e
+   7    int 0
+   8  decl int ou
+   8    int 1
+   9  decl int meio
+   9    binario * : int
+   9      var x : int
+   9      int 2
+  10  decl int div
+  10    binario / : int
+  10      int 8
+  10      int 0
+  11  decl int c
+  11    int 98
+  12  expr
+  12    chamada printf : int
+  12      string "%d\n"
+  12      binario + : int
+  12        int 1
+  12        var x : int
+[codigo de saida: 0]

@@ -1,0 +1,11 @@
+Erro de execucao na linha 5: divisao por zero
+0
+Erro de execucao na linha 6: divisao por zero
+0
+Erro de execucao na linha 7: divisao por zero
+divisao float por zero nao e erro: inf
+Erro de execucao na linha 11: estouro de inteiro na divisao
+0
+fim, a=0
+testes/execucao/erros.c: 4 erro(s) de execucao
+[codigo de saida: 1]

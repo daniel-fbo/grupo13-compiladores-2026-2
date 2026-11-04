@@ -1,0 +1,11 @@
+// as atribuicoes compostas viram "x = x op valor"
+int x = 17;
+x += 3;  printf("%d\n", x);
+x -= 5;  printf("%d\n", x);
+x *= 2;  printf("%d\n", x);
+x /= 4;  printf("%d\n", x);
+x %= 4;  printf("%d\n", x);
+float f = 1.5;
+f *= 3;  printf("%.2f\n", f);
+char c = 'a';
+c += 2;  printf("%c\n", c);

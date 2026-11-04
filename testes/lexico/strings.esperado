@@ -1,0 +1,4 @@
+Erro lexico na linha 3: string nao foi fechada
+Erro sintatico na linha 4: esperado ')' antes de ';'
+testes/lexico/strings.c: 2 erro(s) encontrado(s)
+[codigo de saida: 1]

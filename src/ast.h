@@ -1,6 +1,8 @@
 #ifndef AST_H
 #define AST_H
 
+#include <stdio.h>
+
 /* ---------- tipos e operadores ---------- */
 
 typedef enum { TIPO_INT, TIPO_FLOAT, TIPO_CHAR } Tipo;
@@ -19,7 +21,7 @@ typedef enum {
     NO_BINARIO, NO_UNARIO, NO_ATRIB, NO_INCDEC, NO_CHAMADA,
 
     NO_DECL, NO_EXPR_CMD, NO_BLOCO,
-    NO_IF, NO_WHILE, NO_FOR,
+    NO_IF, NO_WHILE, NO_DO_WHILE, NO_FOR,
     NO_BREAK, NO_CONTINUE, NO_RETURN
 } TipoNo;
 
@@ -31,7 +33,7 @@ typedef struct No {
 
     Operador op;
     int prefixo;
-    Tipo tipo_var;
+    Tipo tipo_var;      /* NO_DECL: tipo declarado; expressao: tipo do resultado (semantica) */
     int valor_int;
     float valor_float;
     char *nome;
@@ -56,9 +58,10 @@ No *novoIncDec(int linha, char *nome, Operador op, int prefixo);
 No *novoChamada(int linha, char *nome, No *argumentos);
 No *novoDecl(int linha, char *nome, No *valor_inicial);
 
-/* ---------- listas e liberacao ---------- */
+/* ---------- listas, impressao e liberacao ---------- */
 
 No *anexar(No *lista, No *no);
+void imprimirArvore(FILE *saida, No *lista);
 void liberarArvore(No *no);
 
 #endif

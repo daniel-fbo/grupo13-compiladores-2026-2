@@ -1,34 +1,24 @@
-// erro de execucao nao para o programa: a expressao vale 0 e ele continua
+// erro de execucao depende dos valores, entao so aparece rodando o programa:
+// a expressao com erro vale 0 e o programa continua
 printf("comecou\n");
 
+int zero = 0;
+
 // divisao e resto por zero
-8 / 0;
-8 % 0;
+8 / zero;
+8 % zero;
 
-// variavel usada sem ter sido declarada
-x = 5;
-printf("%d\n", y);
-
-// variavel declarada duas vezes no mesmo escopo
-int a = 1;
-int a = 2;
-
-// o '%' so aceita inteiros
-5.5 % 2;
-
-// a unica funcao que existe e o printf
-raiz(16);
-
-// printf com argumento faltando, formato desconhecido e sem o texto
-printf("%d\n");
-printf("%s\n", 2);
-printf(3);
-
-// string fora do printf
-a = "texto";
+// o erro tambem aparece dentro de um laco, a cada volta
+for (int i = 2; i >= 0; i--) {
+    int r = 100 / i;
+    printf("100 / %d = %d\n", i, r);
+}
 
 // divisao que nao cabe em um int
 int menor = -2147483647 - 1;
 menor / -1;
 
-printf("chegou ao fim, a vale %d\n", a);
+// em float, dividir por zero da infinito, como em C
+printf("1.0 / 0 = %f\n", 1.0 / zero);
+
+printf("chegou ao fim\n");

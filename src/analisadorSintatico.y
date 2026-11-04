@@ -11,14 +11,10 @@
 
 int yylex(void);
 void yyerror(const char *mensagem);
-int interpretar(No *programa);
-extern FILE *yyin;
 
-int num_erros = 0;
-int linha_anterior = 1;
-
-static int profundidade_laco = 0;
-static No *raiz = NULL;
+No *raiz = NULL;            /* o programa inteiro, lido pelo main.c */
+int num_erros = 0;          /* erros lexicos e sintaticos */
+int linha_anterior = 1;     /* linha do token anterior, mantida pelo lexer */
 
 static void erroSintatico(int linha, const char *formato, ...);
 }
@@ -44,11 +40,11 @@ static void erroSintatico(int linha, const char *formato, ...);
 %token <strValue>   ID           "identificador"
 
 %token INT "int" FLOATKW "float" CHARKW "char" VOID "void"
-%token IF "if" ELSE "else" WHILE "while" FOR "for"
+%token IF "if" ELSE "else" WHILE "while" DO "do" FOR "for"
 %token RETURN "return" BREAK "break" CONTINUE "continue"
 
 %token EQ "==" NEQ "!=" LE "<=" GE ">=" AND "&&" OR "||" INC "++" DEC "--"
-%token PLUS_ASSIGN "+=" MINUS_ASSIGN "-=" TIMES_ASSIGN "*=" DIVIDE_ASSIGN "/="
+%token PLUS_ASSIGN "+=" MINUS_ASSIGN "-=" TIMES_ASSIGN "*=" DIVIDE_ASSIGN "/=" MOD_ASSIGN "%="
 
 %token PLUS "+" MINUS "-" TIMES "*" DIVIDE "/" MOD "%" ASSIGN "=" LT "<" GT ">" NOT "!"
 %token LPAREN "(" RPAREN ")" LBRACE "{" RBRACE "}" LBRACKET "[" RBRACKET "]"
@@ -96,14 +92,8 @@ comando:
     | bloco
     | condicional
     | laco
-    | BREAK SEMI {
-          if (profundidade_laco == 0) erroSintatico(@1.first_line, "'break' fora de um laco");
-          $$ = novoNo(NO_BREAK, @1.first_line, NULL, NULL, NULL, NULL);
-      }
-    | CONTINUE SEMI {
-          if (profundidade_laco == 0) erroSintatico(@1.first_line, "'continue' fora de um laco");
-          $$ = novoNo(NO_CONTINUE, @1.first_line, NULL, NULL, NULL, NULL);
-      }
+    | BREAK SEMI              { $$ = novoNo(NO_BREAK, @1.first_line, NULL, NULL, NULL, NULL); }
+    | CONTINUE SEMI           { $$ = novoNo(NO_CONTINUE, @1.first_line, NULL, NULL, NULL, NULL); }
     | RETURN expr_opcional SEMI { $$ = novoNo(NO_RETURN, @1.first_line, $2, NULL, NULL, NULL); }
     | error SEMI              { yyerrok; $$ = NULL; }
     ;
@@ -152,20 +142,11 @@ condicao:
 /* ---------- lacos ---------- */
 
 laco:
-      WHILE condicao
-          { profundidade_laco++; }
-      comando
-          {
-              profundidade_laco--;
-              $$ = novoNo(NO_WHILE, @1.first_line, $2, $4, NULL, NULL);
-          }
-    | FOR LPAREN inicio_for SEMI expr_opcional SEMI expr_opcional RPAREN
-          { profundidade_laco++; }
-      comando
-          {
-              profundidade_laco--;
-              $$ = novoNo(NO_FOR, @1.first_line, $3, $5, $7, $10);
-          }
+      WHILE condicao comando  { $$ = novoNo(NO_WHILE, @1.first_line, $2, $3, NULL, NULL); }
+    | DO comando WHILE condicao SEMI
+                              { $$ = novoNo(NO_DO_WHILE, @1.first_line, $4, $2, NULL, NULL); }
+    | FOR LPAREN inicio_for SEMI expr_opcional SEMI expr_opcional RPAREN comando
+                              { $$ = novoNo(NO_FOR, @1.first_line, $3, $5, $7, $9); }
     ;
 
 inicio_for:
@@ -187,6 +168,7 @@ expr:
     | ID MINUS_ASSIGN expr    { $$ = novoAtribComposta(@2.first_line, $1, OP_SUB, $3); }
     | ID TIMES_ASSIGN expr    { $$ = novoAtribComposta(@2.first_line, $1, OP_MUL, $3); }
     | ID DIVIDE_ASSIGN expr   { $$ = novoAtribComposta(@2.first_line, $1, OP_DIV, $3); }
+    | ID MOD_ASSIGN expr      { $$ = novoAtribComposta(@2.first_line, $1, OP_MOD, $3); }
     | operacao
     ;
 
@@ -275,39 +257,5 @@ static int yyreport_syntax_error(const yypcontext_t *ctx) {
                           separador, yysymbol_name(esperados[i]));
     }
     erroSintatico(linha_anterior, "esperado %s antes de '%s'", faltou, lido);
-    return 0;
-}
-
-/* ---------- main ---------- */
-
-int main(int argc, char *argv[]) {
-    const char *nome = "entrada padrao";
-
-    if (argc > 1) {
-        nome = argv[1];
-        yyin = fopen(nome, "r");
-        if (yyin == NULL) {
-            perror(nome);
-            return 1;
-        }
-    }
-
-    yyparse();
-    if (argc > 1) fclose(yyin);
-
-    if (num_erros > 0) {
-        fprintf(stderr, "%s: %d erro(s) encontrado(s)\n", nome, num_erros);
-        liberarArvore(raiz);
-        return 1;
-    }
-
-    num_erros = interpretar(raiz);
-    liberarArvore(raiz);
-    fflush(stdout);
-
-    if (num_erros > 0) {
-        fprintf(stderr, "%s: %d erro(s) de execucao\n", nome, num_erros);
-        return 1;
-    }
     return 0;
 }

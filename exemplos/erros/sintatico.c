@@ -14,10 +14,6 @@ if (a >) {
     b = 3;
 }
 
-// break e continue so valem dentro de um laco
-break;
-continue;
-
 // parentese que nao fecha
 b = (a + 2;
 
