@@ -1,0 +1,11 @@
+Aviso na linha 3: variavel 'sem_valor' usada antes de receber valor (vale 0)
+Aviso na linha 8: o '%d' do printf recebe um float (vai ser convertido para int)
+Aviso na linha 9: o '%f' do printf recebe um int (vai ser convertido para float)
+Aviso na linha 10: o printf recebeu argumentos a mais (sao calculados e ignorados)
+0
+0
+2
+7.000000
+1
+4
+[codigo de saida: 0]

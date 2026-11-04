@@ -2,19 +2,10 @@ Erro de execucao na linha 5: divisao por zero
 0
 Erro de execucao na linha 6: divisao por zero
 0
-Erro de execucao na linha 7: variavel 'x' nao foi declarada
-Erro de execucao na linha 8: variavel 'y' nao foi declarada
-1
-Erro de execucao na linha 9: variavel 'a' ja foi declarada
-Erro de execucao na linha 11: o operador '%' so aceita numeros inteiros
-0
-Erro de execucao na linha 12: a funcao 'sqrt' nao existe (a linguagem so tem printf)
-1 Erro de execucao na linha 13: falta um argumento para o '%d' do printf
-Erro de execucao na linha 14: formato invalido no printf (use %d, %f, %c ou %%)
-Erro de execucao na linha 15: o primeiro argumento do printf tem que ser uma string
-Erro de execucao na linha 16: uma string so pode aparecer como texto do printf
-Erro de execucao na linha 18: estouro de inteiro na divisao
+Erro de execucao na linha 7: divisao por zero
+divisao float por zero nao e erro: inf
+Erro de execucao na linha 11: estouro de inteiro na divisao
 0
 fim, a=0
-testes/execucao/erros.c: 12 erro(s) de execucao
+testes/execucao/erros.c: 4 erro(s) de execucao
 [codigo de saida: 1]

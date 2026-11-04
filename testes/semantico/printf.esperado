@@ -1,0 +1,10 @@
+Erro semantico na linha 2: falta um argumento para o '%d' do printf
+Erro semantico na linha 3: formato invalido no printf (use %d, %i, %f, %c ou %%)
+Erro semantico na linha 3: uma string so pode aparecer como texto do printf
+Erro semantico na linha 4: formato invalido no printf (use %d, %i, %f, %c ou %%)
+Erro semantico na linha 5: formato invalido no printf (use %d, %i, %f, %c ou %%)
+Erro semantico na linha 6: o primeiro argumento do printf tem que ser uma string
+Erro semantico na linha 7: o primeiro argumento do printf tem que ser uma string
+Erro semantico na linha 8: formato invalido no printf (use %d, %i, %f, %c ou %%)
+testes/semantico/printf.c: 8 erro(s) semantico(s)
+[codigo de saida: 1]

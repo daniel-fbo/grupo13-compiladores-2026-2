@@ -31,7 +31,7 @@ typedef struct No {
 
     Operador op;
     int prefixo;
-    Tipo tipo_var;
+    Tipo tipo_var;      /* NO_DECL: tipo declarado; expressao: tipo do resultado (semantica) */
     int valor_int;
     float valor_float;
     char *nome;

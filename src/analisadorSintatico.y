@@ -11,6 +11,7 @@
 
 int yylex(void);
 void yyerror(const char *mensagem);
+int analisar(No *programa);
 int interpretar(No *programa);
 extern FILE *yyin;
 
@@ -297,6 +298,13 @@ int main(int argc, char *argv[]) {
 
     if (num_erros > 0) {
         fprintf(stderr, "%s: %d erro(s) encontrado(s)\n", nome, num_erros);
+        liberarArvore(raiz);
+        return 1;
+    }
+
+    num_erros = analisar(raiz);
+    if (num_erros > 0) {
+        fprintf(stderr, "%s: %d erro(s) semantico(s)\n", nome, num_erros);
         liberarArvore(raiz);
         return 1;
     }

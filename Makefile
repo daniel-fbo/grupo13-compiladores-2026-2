@@ -5,10 +5,10 @@ BIN    = interpretador
 
 PARSER = $(SRC)/analisadorSintatico.tab.c
 LEXER  = $(SRC)/lex.yy.c
-FONTES = $(PARSER) $(LEXER) $(SRC)/ast.c $(SRC)/interpretador.c
+FONTES = $(PARSER) $(LEXER) $(SRC)/ast.c $(SRC)/semantico.c $(SRC)/interpretador.c
 
 EXEMPLOS = variaveis expressoes condicionais loops printf escopo completo
-ERROS    = erro-lexico erro-sintatico erro-execucao
+ERROS    = erro-lexico erro-sintatico erro-semantico erro-execucao
 
 # CODIGO=1 mostra o programa antes da saida, CODIGO=0 mostra so a saida
 CODIGO = 1
@@ -23,7 +23,7 @@ $(PARSER): $(SRC)/analisadorSintatico.y
 $(LEXER): $(SRC)/analisadorLexico.l $(PARSER)
 	flex -o $@ $<
 
-$(BIN): $(FONTES) $(SRC)/ast.h
+$(BIN): $(FONTES) $(SRC)/ast.h $(SRC)/semantico.h
 	$(CC) $(CFLAGS) -o $@ $(FONTES)
 
 # ---------- um exemplo por vez ----------
@@ -71,7 +71,7 @@ ajuda:
 	@echo
 	@echo "grupos (so a saida; use CODIGO=1 para ver os programas):"
 	@echo "  make exemplos       todos os programas validos"
-	@echo "  make erros          os tres tipos de erro"
+	@echo "  make erros          os quatro tipos de erro"
 	@echo "  make demo           tudo"
 
 clean:

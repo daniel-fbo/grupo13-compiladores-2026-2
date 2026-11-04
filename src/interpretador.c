@@ -4,6 +4,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include "ast.h"
+#include "semantico.h"
+
+/* A analise semantica ja garantiu que toda variavel usada foi declarada, que
+   nao ha '%' com float e que cada printf tem formato e argumentos validos.
+   Aqui sobram so os erros que dependem dos valores: divisao por zero e estouro. */
 
 /* ---------- estado ---------- */
 
@@ -75,14 +80,6 @@ static Simbolo *buscar(const char *nome, Simbolo *ate) {
     return NULL;
 }
 
-static Simbolo *variavelDe(No *no) {
-    Simbolo *s = buscar(no->nome, NULL);
-
-    if (s == NULL)
-        erroExecucao(no->linha, "variavel '%s' nao foi declarada", no->nome);
-    return s;
-}
-
 static void desempilharAte(Simbolo *marca) {
     while (tabela != marca) {
         Simbolo *s = tabela;
@@ -120,9 +117,7 @@ static Valor operarFloat(No *no, float x, float y) {
     case OP_MAIOR:    return valorInt(x > y);
     case OP_MENOR_IG: return valorInt(x <= y);
     case OP_MAIOR_IG: return valorInt(x >= y);
-    default:
-        erroExecucao(no->linha, "o operador '%%' so aceita numeros inteiros");
-        return valorInt(0);
+    default:          return valorInt(0);
     }
 }
 
@@ -172,12 +167,9 @@ static Valor avaliarBinario(No *no) {
 
 static Valor avaliarIncDec(No *no) {
     int passo = no->op == OP_SOMA ? 1 : -1;
-    Simbolo *s = variavelDe(no);
-    Valor antes, depois;
+    Simbolo *s = buscar(no->nome, NULL);
+    Valor antes = s->valor, depois;
 
-    if (s == NULL) return valorInt(0);
-
-    antes = s->valor;
     if (antes.tipo == TIPO_FLOAT) depois = valorFloat(antes.f + passo);
     else                          depois = valorInt(antes.i + passo);
     s->valor = converter(depois, s->tipo);
@@ -187,44 +179,29 @@ static Valor avaliarIncDec(No *no) {
 
 /* ---------- printf ---------- */
 
+/* cada "%..." vira uma chamada ao printf de C so com aquela especificacao */
 static Valor executarPrintf(No *chamada) {
     No *arg = chamada->filho[0];
-    const char *p;
+    const char *p = arg->nome;
     int impressos = 0;
 
-    if (arg == NULL || arg->tipo != NO_STRING) {
-        erroExecucao(chamada->linha, "o primeiro argumento do printf tem que ser uma string");
-        return valorInt(0);
-    }
-    p = arg->nome;
-    arg = arg->prox;
-
-    while (*p != '\0') {
-        char formato[32];
-        size_t n;
+    for (arg = arg->prox; *p != '\0'; ) {
+        char formato[MAX_FORMATO + 1];
+        int n;
         Valor v;
 
         if (*p != '%')    { putchar(*p);  impressos++; p += 1; continue; }
         if (p[1] == '%')  { putchar('%'); impressos++; p += 2; continue; }
 
-        n = 1 + strspn(p + 1, "-+ 0123456789.");
-        if (p[n] == '\0' || strchr("difc", p[n]) == NULL || n + 2 > sizeof formato) {
-            erroExecucao(chamada->linha, "formato invalido no printf (use %%d, %%f, %%c ou %%%%)");
-            break;
-        }
-        memcpy(formato, p, n + 1);
-        formato[n + 1] = '\0';
-        p += n + 1;
+        n = tamanhoFormato(p);
+        snprintf(formato, sizeof formato, "%.*s", n, p);
+        p += n;
 
-        if (arg == NULL) {
-            erroExecucao(chamada->linha, "falta um argumento para o '%s' do printf", formato);
-            break;
-        }
         v = avaliar(arg);
         arg = arg->prox;
 
-        if (formato[n] == 'f') impressos += printf(formato, comoFloat(v));
-        else                   impressos += printf(formato, converter(v, TIPO_INT).i);
+        if (formato[n - 1] == 'f') impressos += printf(formato, comoFloat(v));
+        else                       impressos += printf(formato, converter(v, TIPO_INT).i);
     }
 
     for (; arg != NULL; arg = arg->prox) avaliar(arg);
@@ -245,8 +222,7 @@ static Valor avaliar(No *no) {
         return valorFloat(no->valor_float);
 
     case NO_VAR:
-        s = variavelDe(no);
-        return s != NULL ? s->valor : valorInt(0);
+        return buscar(no->nome, NULL)->valor;
 
     case NO_BINARIO:
         return avaliarBinario(no);
@@ -259,22 +235,15 @@ static Valor avaliar(No *no) {
 
     case NO_ATRIB:
         v = avaliar(no->filho[0]);
-        s = variavelDe(no);
-        if (s == NULL) return valorInt(0);
+        s = buscar(no->nome, NULL);
         s->valor = converter(v, s->tipo);
         return s->valor;
 
     case NO_INCDEC:
         return avaliarIncDec(no);
 
-    case NO_STRING:
-        erroExecucao(no->linha, "uma string so pode aparecer como texto do printf");
-        return valorInt(0);
-
-    case NO_CHAMADA:
-        if (strcmp(no->nome, "printf") == 0) return executarPrintf(no);
-        erroExecucao(no->linha, "a funcao '%s' nao existe (a linguagem so tem printf)", no->nome);
-        return valorInt(0);
+    case NO_CHAMADA:            /* a unica funcao que passa pela semantica */
+        return executarPrintf(no);
 
     default:
         erroExecucao(no->linha, "no de tipo %d nao e uma expressao", no->tipo);
@@ -291,10 +260,6 @@ static void declarar(No *no) {
     Valor inicial = valorInt(0);
     Simbolo *s;
 
-    if (buscar(no->nome, inicio_escopo) != NULL) {
-        erroExecucao(no->linha, "variavel '%s' ja foi declarada", no->nome);
-        return;
-    }
     if (no->filho[0] != NULL) inicial = avaliar(no->filho[0]);
 
     s = malloc(sizeof(Simbolo));

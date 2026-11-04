@@ -1,0 +1,9 @@
+Erro semantico na linha 4: variavel 'x' nao foi declarada
+Erro semantico na linha 5: variavel 'y' nao foi declarada
+Erro semantico na linha 6: variavel 'z' nao foi declarada
+Erro semantico na linha 9: variavel 'a' ja foi declarada neste escopo
+Erro semantico na linha 10: variavel 'a' ja foi declarada neste escopo
+Erro semantico na linha 15: variavel 'i' nao foi declarada
+Erro semantico na linha 17: variavel 'interno' nao foi declarada
+testes/semantico/declaracao.c: 7 erro(s) semantico(s)
+[codigo de saida: 1]
