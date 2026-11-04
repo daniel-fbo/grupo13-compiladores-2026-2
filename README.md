@@ -34,7 +34,7 @@ interpretador mostra todos os erros de uma vez, em vez de parar no primeiro.
 - `printf` com `%d`, `%i`, `%f`, `%c` e `%%`, com largura e precisão (`%5d`, `%.2f`)
 - comentários `//` e `/* */`
 
-Não há funções, arrays, ponteiros, structs nem strings como valor. O programa é uma
+Não há funções, arrays, ponteiros, structs ou strings. O programa é uma
 sequência de comandos soltos, sem `#include` e sem `main`. Fora o `expressoes.c`, os
 exemplos válidos são C de verdade: a saída é a mesma do gcc (`make conferir` verifica isso).
 
@@ -100,19 +100,6 @@ Os casos ficam em `testes/<fase>/` (léxico, sintático, semântico, execução,
 otimização), cada um com o seu `.esperado`. Todo caso que executa roda também com `-s`,
 para garantir que a otimização não muda o resultado. Depois de uma mudança intencional
 na saída, `sh testes/rodar.sh --atualizar` regrava os esperados (confira o `git diff`).
-
-## Planejamento das sprints
-
-Datas tiradas do histórico de commits.
-
-| Sprint | Período | Entregas |
-|:---|:---|:---|
-| 1 | 12/08 – 22/08 | Repositório, ambiente com Flex e Bison, escolha do subconjunto de C, lista de lexemas |
-| 2 | 24/08 – 11/09 | Analisador léxico (palavras-chave, operadores, literais, erros) e início da gramática |
-| 3 | 25/09 – 29/09 | Organização dos arquivos, analisadores léxico e sintático completos, Makefile |
-| 4 | 10/10 | AST montada pelo parser, interpretador, exemplos por recurso e comandos de demonstração |
-| 5 | 11/2026 | Análise semântica, opção `-a`, otimizador, números e `%=`, `do`-`while`, testes automáticos, conferência com o gcc, documentação |
-| 6 | entrevista | Revisão do código por todos, ensaio da demonstração, correções finais |
 
 ## Documentação
 
