@@ -1,0 +1,4 @@
+Erro sintatico na linha 2: esperado ';' antes de 'int'
+Erro sintatico na linha 4: esperado ';' antes de 'identificador'
+testes/sintatico/ponto_e_virgula.c: 2 erro(s) encontrado(s)
+[codigo de saida: 1]

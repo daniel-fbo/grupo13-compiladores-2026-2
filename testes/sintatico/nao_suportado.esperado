@@ -1,0 +1,6 @@
+Erro sintatico na linha 2: 'void' inesperado
+Erro sintatico na linha 3: esperado ';' antes de '['
+Erro sintatico na linha 5: esperado ')' antes de ','
+Erro sintatico na linha 6: 'else' inesperado
+testes/sintatico/nao_suportado.c: 4 erro(s) encontrado(s)
+[codigo de saida: 1]

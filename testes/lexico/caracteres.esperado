@@ -1,0 +1,9 @@
+Erro lexico na linha 2: caractere invalido '#'
+Erro sintatico na linha 2: esperado ';' antes de 'numero inteiro'
+Erro lexico na linha 3: caractere invalido '@'
+Erro sintatico na linha 3: ';' inesperado
+Erro lexico na linha 4: caractere invalido '$'
+Erro lexico na linha 4: caractere invalido '`'
+Erro sintatico na linha 4: esperado ';' antes de 'numero inteiro'
+testes/lexico/caracteres.c: 7 erro(s) encontrado(s)
+[codigo de saida: 1]

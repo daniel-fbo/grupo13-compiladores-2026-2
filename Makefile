@@ -52,11 +52,17 @@ exemplos: $(EXEMPLOS)
 erros: $(ERROS)
 demo: exemplos erros
 
+# ---------- testes automaticos ----------
+
+testes: $(BIN)
+	@sh testes/rodar.sh
+
 # ---------- utilidades ----------
 
 ajuda:
 	@echo "make                  compila o interpretador"
 	@echo "make rodar ARQ=x.c    roda um arquivo qualquer"
+	@echo "make testes           compara a saida de cada teste com a esperada"
 	@echo "make clean            apaga o que foi gerado"
 	@echo
 	@echo "um exemplo por vez (mostra o programa e a saida):"
@@ -71,4 +77,4 @@ ajuda:
 clean:
 	rm -f $(BIN) $(LEXER) $(PARSER) $(PARSER:.c=.h)
 
-.PHONY: all rodar exemplos erros demo ajuda clean $(EXEMPLOS) $(ERROS)
+.PHONY: all rodar exemplos erros demo testes ajuda clean $(EXEMPLOS) $(ERROS)

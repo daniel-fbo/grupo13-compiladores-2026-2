@@ -1,0 +1,4 @@
+Erro lexico na linha 3: o numero 2147483648 nao cabe em um int
+Erro lexico na linha 4: o numero 123456789012345 nao cabe em um int
+testes/lexico/numeros.c: 2 erro(s) encontrado(s)
+[codigo de saida: 1]

@@ -1,0 +1,7 @@
+Erro sintatico na linha 2: ';' inesperado
+Erro sintatico na linha 3: '*' inesperado
+Erro sintatico na linha 4: ')' inesperado
+Erro sintatico na linha 5: ')' inesperado
+Erro sintatico na linha 6: esperado ')' antes de ';'
+testes/sintatico/recuperacao.c: 5 erro(s) encontrado(s)
+[codigo de saida: 1]
