@@ -1,4 +1,3 @@
-#include <limits.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -6,18 +5,13 @@
 #include "ast.h"
 #include "interpretador.h"
 #include "semantico.h"
+#include "valor.h"
 
 /* A analise semantica ja garantiu que toda variavel usada foi declarada, que
    nao ha '%' com float e que cada printf tem formato e argumentos validos.
    Aqui sobram so os erros que dependem dos valores: divisao por zero e estouro. */
 
 /* ---------- estado ---------- */
-
-typedef struct {
-    Tipo tipo;
-    int i;
-    float f;
-} Valor;
 
 typedef struct Simbolo {
     const char *nome;
@@ -44,33 +38,6 @@ static void erroExecucao(int linha, const char *formato, ...) {
     va_end(args);
     fprintf(stderr, "\n");
     num_erros_execucao++;
-}
-
-/* ---------- valores ---------- */
-
-static Valor valorInt(int i) {
-    Valor v = { TIPO_INT, i, 0 };
-    return v;
-}
-
-static Valor valorFloat(float f) {
-    Valor v = { TIPO_FLOAT, 0, f };
-    return v;
-}
-
-static float comoFloat(Valor v) {
-    return v.tipo == TIPO_FLOAT ? v.f : (float)v.i;
-}
-
-static int verdadeiro(Valor v) {
-    return v.tipo == TIPO_FLOAT ? v.f != 0 : v.i != 0;
-}
-
-static Valor converter(Valor v, Tipo destino) {
-    if (destino == TIPO_FLOAT) return valorFloat(comoFloat(v));
-    if (v.tipo == TIPO_FLOAT)  v = valorInt((int)v.f);
-    if (destino == TIPO_CHAR)  v.i = (char)v.i;
-    return v;
 }
 
 /* ---------- tabela de simbolos ---------- */
@@ -106,52 +73,8 @@ static void fecharEscopo(Simbolo *escopo_de_fora) {
 
 static Valor avaliar(No *no);
 
-static Valor operarFloat(No *no, float x, float y) {
-    switch (no->op) {
-    case OP_SOMA:     return valorFloat(x + y);
-    case OP_SUB:      return valorFloat(x - y);
-    case OP_MUL:      return valorFloat(x * y);
-    case OP_DIV:      return valorFloat(x / y);
-    case OP_IGUAL:    return valorInt(x == y);
-    case OP_DIF:      return valorInt(x != y);
-    case OP_MENOR:    return valorInt(x < y);
-    case OP_MAIOR:    return valorInt(x > y);
-    case OP_MENOR_IG: return valorInt(x <= y);
-    case OP_MAIOR_IG: return valorInt(x >= y);
-    default:          return valorInt(0);
-    }
-}
-
-static Valor operarInt(No *no, int x, int y) {
-    if (no->op == OP_DIV || no->op == OP_MOD) {
-        if (y == 0) {
-            erroExecucao(no->linha, "divisao por zero");
-            return valorInt(0);
-        }
-        if (x == INT_MIN && y == -1) {
-            erroExecucao(no->linha, "estouro de inteiro na divisao");
-            return valorInt(0);
-        }
-    }
-
-    switch (no->op) {
-    case OP_SOMA:     return valorInt(x + y);
-    case OP_SUB:      return valorInt(x - y);
-    case OP_MUL:      return valorInt(x * y);
-    case OP_DIV:      return valorInt(x / y);
-    case OP_MOD:      return valorInt(x % y);
-    case OP_IGUAL:    return valorInt(x == y);
-    case OP_DIF:      return valorInt(x != y);
-    case OP_MENOR:    return valorInt(x < y);
-    case OP_MAIOR:    return valorInt(x > y);
-    case OP_MENOR_IG: return valorInt(x <= y);
-    case OP_MAIOR_IG: return valorInt(x >= y);
-    default:          return valorInt(0);
-    }
-}
-
 static Valor avaliarBinario(No *no) {
-    Valor a, b;
+    Valor a, b, resultado;
 
     if (no->op == OP_E)
         return valorInt(verdadeiro(avaliar(no->filho[0])) && verdadeiro(avaliar(no->filho[1])));
@@ -161,18 +84,20 @@ static Valor avaliarBinario(No *no) {
     a = avaliar(no->filho[0]);
     b = avaliar(no->filho[1]);
 
-    if (a.tipo == TIPO_FLOAT || b.tipo == TIPO_FLOAT)
-        return operarFloat(no, comoFloat(a), comoFloat(b));
-    return operarInt(no, a.i, b.i);
+    switch (calcular(no->op, a, b, &resultado)) {
+    case CONTA_DIVISAO_POR_ZERO: erroExecucao(no->linha, "divisao por zero"); break;
+    case CONTA_ESTOURO:          erroExecucao(no->linha, "estouro de inteiro na divisao"); break;
+    case CONTA_OK:               break;
+    }
+    return resultado;
 }
 
+/* x++ e x-- sao x + 1 e x - 1 (no->op e OP_SOMA ou OP_SUB) */
 static Valor avaliarIncDec(No *no) {
-    int passo = no->op == OP_SOMA ? 1 : -1;
     Simbolo *s = buscar(no->nome, NULL);
     Valor antes = s->valor, depois;
 
-    if (antes.tipo == TIPO_FLOAT) depois = valorFloat(antes.f + passo);
-    else                          depois = valorInt(antes.i + passo);
+    calcular(no->op, antes, valorInt(1), &depois);
     s->valor = converter(depois, s->tipo);
 
     return no->prefixo ? s->valor : antes;
@@ -229,10 +154,7 @@ static Valor avaliar(No *no) {
         return avaliarBinario(no);
 
     case NO_UNARIO:
-        v = avaliar(no->filho[0]);
-        if (no->op == OP_NAO)     return valorInt(!verdadeiro(v));
-        if (v.tipo == TIPO_FLOAT) return valorFloat(-v.f);
-        return valorInt(-v.i);
+        return calcularUnario(no->op, avaliar(no->filho[0]));
 
     case NO_ATRIB:
         v = avaliar(no->filho[0]);
