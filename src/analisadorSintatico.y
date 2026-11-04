@@ -46,7 +46,7 @@ static void erroSintatico(int linha, const char *formato, ...);
 %token RETURN "return" BREAK "break" CONTINUE "continue"
 
 %token EQ "==" NEQ "!=" LE "<=" GE ">=" AND "&&" OR "||" INC "++" DEC "--"
-%token PLUS_ASSIGN "+=" MINUS_ASSIGN "-=" TIMES_ASSIGN "*=" DIVIDE_ASSIGN "/="
+%token PLUS_ASSIGN "+=" MINUS_ASSIGN "-=" TIMES_ASSIGN "*=" DIVIDE_ASSIGN "/=" MOD_ASSIGN "%="
 
 %token PLUS "+" MINUS "-" TIMES "*" DIVIDE "/" MOD "%" ASSIGN "=" LT "<" GT ">" NOT "!"
 %token LPAREN "(" RPAREN ")" LBRACE "{" RBRACE "}" LBRACKET "[" RBRACKET "]"
@@ -185,6 +185,7 @@ expr:
     | ID MINUS_ASSIGN expr    { $$ = novoAtribComposta(@2.first_line, $1, OP_SUB, $3); }
     | ID TIMES_ASSIGN expr    { $$ = novoAtribComposta(@2.first_line, $1, OP_MUL, $3); }
     | ID DIVIDE_ASSIGN expr   { $$ = novoAtribComposta(@2.first_line, $1, OP_DIV, $3); }
+    | ID MOD_ASSIGN expr      { $$ = novoAtribComposta(@2.first_line, $1, OP_MOD, $3); }
     | operacao
     ;
 

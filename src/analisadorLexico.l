@@ -1,22 +1,25 @@
 %{
+#include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <limits.h>
+#include <math.h>
 #include "analisadorSintatico.tab.h"
 
 extern int num_erros;
 extern int linha_anterior;
 
 static int linha = 1;
+static int linha_comentario;    /* onde abriu o comentario de bloco atual */
 
 #define YY_USER_ACTION yylloc.first_line = yylloc.last_line = linha;
 
-static void erroLexico(const char *formato, ...) {
+static void erroLexico(int na_linha, const char *formato, ...) {
     va_list args;
 
-    fprintf(stderr, "Erro lexico na linha %d: ", linha);
+    fprintf(stderr, "Erro lexico na linha %d: ", na_linha);
     va_start(args, formato);
     vfprintf(stderr, formato, args);
     va_end(args);
@@ -49,6 +52,35 @@ static char *textoDaString(const char *conteudo, int tamanho) {
     texto[n] = '\0';
     return texto;
 }
+
+/* inteiro como em C: 0x1F e hexadecimal, 017 e octal (e 09 e invalido) */
+static int inteiroDoTexto(const char *texto) {
+    char *fim;
+    long long valor;
+
+    errno = 0;
+    valor = strtoll(texto, &fim, 0);
+    if (*fim != '\0') {
+        erroLexico(linha, "'%s' nao e um numero valido (comeca com 0, entao e octal: so digitos de 0 a 7)", texto);
+        return 0;
+    }
+    if (errno == ERANGE || valor > INT_MAX) {
+        erroLexico(linha, "o numero %s nao cabe em um int", texto);
+        return 0;
+    }
+    return (int)valor;
+}
+
+static float decimalDoTexto(const char *texto) {
+    float valor;
+
+    valor = strtof(texto, NULL);
+    if (isinf(valor)) {
+        erroLexico(linha, "o numero %s nao cabe em um float", texto);
+        return 0;
+    }
+    return valor;
+}
 %}
 
 %option noyywrap
@@ -59,8 +91,10 @@ static char *textoDaString(const char *conteudo, int tamanho) {
 DIGIT       [0-9]
 LETTER      [a-zA-Z_]
 ID          {LETTER}({LETTER}|{DIGIT})*
-INTNUM      {DIGIT}+
-FLOATNUM    {DIGIT}+"."{DIGIT}+
+HEXDIGIT    [0-9a-fA-F]
+EXPOENTE    [eE][+-]?{DIGIT}+
+INTNUM      {DIGIT}+|0[xX]{HEXDIGIT}+
+FLOATNUM    {DIGIT}+"."{DIGIT}*{EXPOENTE}?|"."{DIGIT}+{EXPOENTE}?|{DIGIT}+{EXPOENTE}
 STRING      \"([^\"\n\\]|\\.)*\"
 CHARLIT     \'([^\'\n\\]|\\.)\'
 
@@ -76,13 +110,13 @@ CHARLIT     \'([^\'\n\\]|\\.)\'
 \n                      { linha++; }
 "//".*                  { }
 
-"/*"                    { BEGIN(COMENTARIO); }
+"/*"                    { linha_comentario = linha; BEGIN(COMENTARIO); }
 <COMENTARIO>"*/"        { BEGIN(INITIAL); }
 <COMENTARIO>\n          { linha++; }
 <COMENTARIO>[^*\n]+     { }
 <COMENTARIO>"*"         { }
 <COMENTARIO><<EOF>>     {
-    erroLexico("comentario de bloco nao foi fechado");
+    erroLexico(linha_comentario, "comentario de bloco aberto aqui nao foi fechado");
     yyterminate();
 }
 
@@ -103,17 +137,11 @@ CHARLIT     \'([^\'\n\\]|\\.)\'
  /* ---------- literais e identificadores ---------- */
 
 {FLOATNUM}  {
-    yylval.floatValue = atof(yytext);
+    yylval.floatValue = decimalDoTexto(yytext);
     return FLOATNUM_LIT;
 }
 {INTNUM}    {
-    long long valor = strtoll(yytext, NULL, 10);
-
-    if (valor > INT_MAX) {
-        erroLexico("o numero %s nao cabe em um int", yytext);
-        valor = 0;
-    }
-    yylval.intValue = (int)valor;
+    yylval.intValue = inteiroDoTexto(yytext);
     return INTNUM_LIT;
 }
 {CHARLIT}   {
@@ -124,7 +152,7 @@ CHARLIT     \'([^\'\n\\]|\\.)\'
     yylval.strValue = textoDaString(yytext + 1, yyleng - 2);
     return STRING_LIT;
 }
-\"([^\"\n\\]|\\.)*  { erroLexico("string nao foi fechada"); }
+\"([^\"\n\\]|\\.)*  { erroLexico(linha, "string nao foi fechada"); }
 
 {ID}        {
     yylval.strValue = strdup(yytext);
@@ -145,6 +173,7 @@ CHARLIT     \'([^\'\n\\]|\\.)\'
 "-="        { return MINUS_ASSIGN; }
 "*="        { return TIMES_ASSIGN; }
 "/="        { return DIVIDE_ASSIGN; }
+"%="        { return MOD_ASSIGN; }
 
  /* ---------- operadores de um caractere e pontuacao ---------- */
 
@@ -166,6 +195,6 @@ CHARLIT     \'([^\'\n\\]|\\.)\'
 ";"         { return SEMI; }
 ","         { return COMMA; }
 
-.           { erroLexico("caractere invalido '%s'", yytext); }
+.           { erroLexico(linha, "caractere invalido '%s'", yytext); }
 
 %%

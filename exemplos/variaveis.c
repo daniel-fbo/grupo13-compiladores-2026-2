@@ -9,6 +9,11 @@ b = 3;
 z = x + y;
 printf("a=%d b=%d f=%f c=%c z=%d\n", a, b, f, c, z);
 
+// numeros em outras bases e notacoes, como em C
+int hexa = 0xFF, octal = 017;
+float meio = .5, mil = 1e3;
+printf("0xFF=%d 017=%d .5=%.1f 1e3=%.0f\n", hexa, octal, meio, mil);
+
 // conversao ao guardar: cada variavel fica com o proprio tipo
 int truncado = 3.9;
 float metade = 7 / 2;
@@ -28,6 +33,8 @@ a *= 2;
 printf("a *= 2  -> %d\n", a);
 a /= 4;
 printf("a /= 4  -> %d\n", a);
+a %= 4;
+printf("a %%= 4  -> %d\n", a);
 
 // incremento e decremento: o prefixado vale o valor novo, o posfixado o antigo
 int i = 5;

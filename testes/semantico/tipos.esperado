@@ -5,5 +5,7 @@ Erro semantico na linha 12: o operador '%' so aceita numeros inteiros
 Erro semantico na linha 13: o operador '%' so aceita numeros inteiros
 Erro semantico na linha 14: uma string so pode aparecer como texto do printf
 Erro semantico na linha 15: a funcao 'sqrt' nao existe (a linguagem so tem printf)
-testes/semantico/tipos.c: 7 erro(s) semantico(s)
+Erro semantico na linha 16: o operador '%' so aceita numeros inteiros
+Erro semantico na linha 17: o operador '%' so aceita numeros inteiros
+testes/semantico/tipos.c: 9 erro(s) semantico(s)
 [codigo de saida: 1]

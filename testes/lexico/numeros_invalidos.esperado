@@ -1,0 +1,7 @@
+Erro lexico na linha 2: o numero 2147483648 nao cabe em um int
+Erro lexico na linha 3: o numero 123456789012345678901234567890 nao cabe em um int
+Erro lexico na linha 4: '09' nao e um numero valido (comeca com 0, entao e octal: so digitos de 0 a 7)
+Erro lexico na linha 5: '0128' nao e um numero valido (comeca com 0, entao e octal: so digitos de 0 a 7)
+Erro lexico na linha 6: o numero 1e39 nao cabe em um float
+testes/lexico/numeros_invalidos.c: 5 erro(s) encontrado(s)
+[codigo de saida: 1]
