@@ -2,6 +2,7 @@
 #include <string.h>
 #include "ast.h"
 #include "semantico.h"
+#include "otimizador.h"
 #include "interpretador.h"
 
 /* definidos no analisadorSintatico.y e no analisadorLexico.l */
@@ -15,8 +16,9 @@ static void uso(FILE *saida) {
             "uso: interpretador [opcoes] [arquivo.c]\n"
             "sem arquivo, le o programa da entrada padrao\n"
             "\n"
-            "  -a, --arvore   mostra a arvore sintatica (com os tipos) em vez de executar\n"
-            "  -h, --ajuda    mostra esta ajuda\n");
+            "  -a, --arvore        mostra a arvore sintatica (com os tipos) em vez de executar\n"
+            "  -s, --sem-otimizar  nao simplifica a arvore antes de executar\n"
+            "  -h, --ajuda         mostra esta ajuda\n");
 }
 
 /* se a fase teve erro, mostra o total e encerra o programa com codigo 1 */
@@ -26,10 +28,11 @@ static int falhou(const char *nome, int erros, const char *fase) {
     return 1;
 }
 
-static int rodar(const char *nome, int mostrar_arvore) {
+static int rodar(const char *nome, int mostrar_arvore, int otimizado) {
     yyparse();
     if (falhou(nome, num_erros, "encontrado(s)"))        return 1;
     if (falhou(nome, analisar(raiz), "semantico(s)"))    return 1;
+    if (otimizado) raiz = otimizar(raiz);
 
     if (mostrar_arvore) {
         imprimirArvore(stdout, raiz);
@@ -43,12 +46,14 @@ static int rodar(const char *nome, int mostrar_arvore) {
 
 int main(int argc, char *argv[]) {
     const char *nome = "entrada padrao";
-    int mostrar_arvore = 0;
+    int mostrar_arvore = 0, otimizado = 1;
     int i, codigo;
 
     for (i = 1; i < argc && argv[i][0] == '-'; i++) {
         if (strcmp(argv[i], "-a") == 0 || strcmp(argv[i], "--arvore") == 0) {
             mostrar_arvore = 1;
+        } else if (strcmp(argv[i], "-s") == 0 || strcmp(argv[i], "--sem-otimizar") == 0) {
+            otimizado = 0;
         } else if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--ajuda") == 0) {
             uso(stdout);
             return 0;
@@ -72,7 +77,7 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    codigo = rodar(nome, mostrar_arvore);
+    codigo = rodar(nome, mostrar_arvore, otimizado);
 
     if (yyin != NULL && yyin != stdin) fclose(yyin);
     liberarArvore(raiz);

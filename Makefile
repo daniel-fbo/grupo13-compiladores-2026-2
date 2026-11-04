@@ -5,8 +5,8 @@ BIN    = interpretador
 
 PARSER = $(SRC)/analisadorSintatico.tab.c
 LEXER  = $(SRC)/lex.yy.c
-FONTES = $(PARSER) $(LEXER) $(SRC)/ast.c $(SRC)/semantico.c $(SRC)/valor.c $(SRC)/interpretador.c $(SRC)/main.c
-HEADERS = $(SRC)/ast.h $(SRC)/semantico.h $(SRC)/valor.h $(SRC)/interpretador.h
+FONTES = $(PARSER) $(LEXER) $(SRC)/ast.c $(SRC)/semantico.c $(SRC)/valor.c $(SRC)/otimizador.c $(SRC)/interpretador.c $(SRC)/main.c
+HEADERS = $(SRC)/ast.h $(SRC)/semantico.h $(SRC)/valor.h $(SRC)/otimizador.h $(SRC)/interpretador.h
 
 EXEMPLOS = variaveis expressoes condicionais loops printf escopo completo
 ERROS    = erro-lexico erro-sintatico erro-semantico erro-execucao

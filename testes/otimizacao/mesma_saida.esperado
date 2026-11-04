@@ -1,0 +1,11 @@
+14 9 3.50
+0 1 0
+ramo do if
+ramo do else
+0 10 x=3
+Resultado: -2147483648
+Erro de execucao na linha 11: divisao por zero
+Resultado: 0
+fim
+testes/otimizacao/mesma_saida.c: 1 erro(s) de execucao
+[codigo de saida: 1]

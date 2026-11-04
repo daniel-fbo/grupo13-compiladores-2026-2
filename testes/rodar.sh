@@ -7,6 +7,9 @@
 #
 # A primeira linha de um caso pode trazer opcoes para o interpretador:
 #   // opcoes: -a
+#
+# Todo caso que executa (sem -a) roda tambem com -s (sem otimizar): as duas
+# saidas tem que ser iguais, o que confere que o otimizador nao muda o programa.
 
 BIN=./interpretador
 atualizar=0
@@ -20,7 +23,8 @@ fi
 passou=0
 falhou=0
 obtido=$(mktemp)
-trap 'rm -f "$obtido"' EXIT
+sem_otimizar=$(mktemp)
+trap 'rm -f "$obtido" "$sem_otimizar"' EXIT
 
 for caso in testes/*/*.c; do
     esperado="${caso%.c}.esperado"
@@ -33,7 +37,25 @@ for caso in testes/*/*.c; do
     if [ "$atualizar" = 1 ]; then
         cp "$obtido" "$esperado"
         echo "atualizado  $caso"
-    elif [ ! -f "$esperado" ]; then
+        continue
+    fi
+
+    case " $opcoes " in
+    *" -a "*) ;;
+    *)
+        # shellcheck disable=SC2086
+        $BIN -s $opcoes "$caso" > "$sem_otimizar" 2>&1
+        echo "[codigo de saida: $?]" >> "$sem_otimizar"
+        if ! diff -u "$obtido" "$sem_otimizar" > /dev/null; then
+            echo "OTIMIZADO DIFERE $caso"
+            diff -u "$obtido" "$sem_otimizar" | sed 's/^/    /'
+            falhou=$((falhou + 1))
+            continue
+        fi
+        ;;
+    esac
+
+    if [ ! -f "$esperado" ]; then
         echo "SEM ESPERADO $caso"
         falhou=$((falhou + 1))
     elif diff -u "$esperado" "$obtido" > /dev/null; then

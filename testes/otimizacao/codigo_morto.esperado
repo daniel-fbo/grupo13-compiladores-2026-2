@@ -1,0 +1,30 @@
+   3  decl int x
+   3    int 1
+   4  bloco
+   4    expr
+   4      atrib x : int
+   4        int 2
+   6  bloco
+   6    decl int y
+   6      int 6
+   6    expr
+   6      atrib x : int
+   6        var y : int
+   9  for
+   9    inicio: decl int i
+   9      int 0
+   9    cond: binario < : int
+   9      var i : int
+   9      int 3
+   9    passo: incdec i++ : int
+   9    corpo: bloco
+  10      if
+  10        cond: binario == : int
+  10          var i : int
+  10          int 1
+  10        entao: bloco
+  11          continue
+  14      break
+  17  return
+  17    int 0
+[codigo de saida: 0]

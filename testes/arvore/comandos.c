@@ -1,4 +1,4 @@
-// opcoes: -a
+// opcoes: -a -s
 // cada tipo de no da arvore, com o tipo calculado pela semantica
 int i = 1, j;
 float f = 2.5;
