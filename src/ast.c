@@ -168,6 +168,7 @@ static void imprimirNo(FILE *saida, No *no, int nivel, const char *papel) {
     case NO_BLOCO:    fputs("bloco\n", saida); break;
     case NO_IF:       fputs("if\n", saida); break;
     case NO_WHILE:    fputs("while\n", saida); break;
+    case NO_DO_WHILE: fputs("do-while\n", saida); break;
     case NO_FOR:      fputs("for\n", saida); break;
     case NO_BREAK:    fputs("break\n", saida); break;
     case NO_CONTINUE: fputs("continue\n", saida); break;
@@ -191,6 +192,10 @@ static void imprimirNo(FILE *saida, No *no, int nivel, const char *papel) {
     case NO_WHILE:
         imprimirFilho(saida, no->filho[0], nivel, "cond:");
         imprimirFilho(saida, no->filho[1], nivel, "corpo:");
+        break;
+    case NO_DO_WHILE:
+        imprimirFilho(saida, no->filho[1], nivel, "corpo:");
+        imprimirFilho(saida, no->filho[0], nivel, "cond:");
         break;
     case NO_FOR:
         imprimirFilho(saida, no->filho[0], nivel, "inicio:");

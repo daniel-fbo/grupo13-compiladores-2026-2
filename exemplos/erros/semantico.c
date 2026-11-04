@@ -31,6 +31,10 @@ printf(3);
 // string fora do printf
 a = "texto";
 
+// break e continue so valem dentro de um laco
+break;
+if (a > 0) continue;
+
 // avisos nao sao erros: so apontam algo suspeito
 int sem_valor;
 printf("%d\n", sem_valor);

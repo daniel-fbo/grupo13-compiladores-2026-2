@@ -4,3 +4,4 @@ if (1) continue;
 { break; }
 while (1) { break; }
 for (;;) { if (1) break; continue; }
+do { continue; } while (0);

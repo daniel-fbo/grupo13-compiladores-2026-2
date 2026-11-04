@@ -3,3 +3,4 @@ int a = 1
 int b = 2;
 b = a + 1
 printf("%d\n", b);
+do a++; while (a < 3)

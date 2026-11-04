@@ -229,6 +229,14 @@ static void executarWhile(No *no) {
     }
 }
 
+/* o corpo roda antes do primeiro teste; continue pula para a condicao */
+static void executarDoWhile(No *no) {
+    do {
+        executarEmEscopo(no->filho[1]);
+        if (lacoTerminou()) break;
+    } while (verdadeiro(avaliar(no->filho[0])));
+}
+
 static void executarFor(No *no) {
     No *inicio = no->filho[0], *condicao = no->filho[1], *passo = no->filho[2];
     Simbolo *escopo_de_fora = abrirEscopo();
@@ -268,6 +276,10 @@ static void executarComando(No *no) {
 
     case NO_WHILE:
         executarWhile(no);
+        break;
+
+    case NO_DO_WHILE:
+        executarDoWhile(no);
         break;
 
     case NO_FOR:

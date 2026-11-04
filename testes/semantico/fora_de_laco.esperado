@@ -1,0 +1,5 @@
+Erro semantico na linha 2: 'break' fora de um laco
+Erro semantico na linha 3: 'continue' fora de um laco
+Erro semantico na linha 4: 'break' fora de um laco
+testes/semantico/fora_de_laco.c: 3 erro(s) semantico(s)
+[codigo de saida: 1]

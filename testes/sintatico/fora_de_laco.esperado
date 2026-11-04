@@ -1,5 +1,0 @@
-Erro sintatico na linha 2: 'break' fora de um laco
-Erro sintatico na linha 3: 'continue' fora de um laco
-Erro sintatico na linha 4: 'break' fora de um laco
-testes/sintatico/fora_de_laco.c: 3 erro(s) encontrado(s)
-[codigo de saida: 1]

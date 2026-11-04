@@ -129,6 +129,7 @@ CHARLIT     \'([^\'\n\\]|\\.)\'
 "if"        { return IF; }
 "else"      { return ELSE; }
 "while"     { return WHILE; }
+"do"        { return DO; }
 "for"       { return FOR; }
 "return"    { return RETURN; }
 "break"     { return BREAK; }

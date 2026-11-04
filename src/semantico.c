@@ -16,6 +16,7 @@ typedef struct Simbolo {
 
 static Simbolo *tabela = NULL;          /* pilha: o topo e o ultimo declarado */
 static Simbolo *inicio_escopo = NULL;   /* onde comeca o escopo atual */
+static int profundidade_laco = 0;       /* em quantos lacos o comando atual esta */
 static int num_erros_semanticos = 0;
 
 static void mensagem(const char *tipo, int linha, const char *formato, va_list args) {
@@ -274,6 +275,12 @@ static void analisarOpcional(No *expr) {
     if (expr != NULL) analisarExpr(expr);
 }
 
+static void analisarCorpoDeLaco(No *corpo) {
+    profundidade_laco++;
+    analisarEmEscopo(corpo);
+    profundidade_laco--;
+}
+
 static void analisarComando(No *no) {
     Simbolo *escopo_de_fora;
 
@@ -298,7 +305,12 @@ static void analisarComando(No *no) {
 
     case NO_WHILE:
         analisarExpr(no->filho[0]);
-        analisarEmEscopo(no->filho[1]);
+        analisarCorpoDeLaco(no->filho[1]);
+        break;
+
+    case NO_DO_WHILE:           /* o corpo vem antes da condicao */
+        analisarCorpoDeLaco(no->filho[1]);
+        analisarExpr(no->filho[0]);
         break;
 
     case NO_FOR:                /* o 'int i' do for vive no escopo do proprio for */
@@ -306,7 +318,7 @@ static void analisarComando(No *no) {
         if (no->filho[0] != NULL && no->filho[0]->tipo == NO_DECL) analisarLista(no->filho[0]);
         else                                                        analisarOpcional(no->filho[0]);
         analisarOpcional(no->filho[1]);
-        analisarEmEscopo(no->filho[3]);
+        analisarCorpoDeLaco(no->filho[3]);
         analisarOpcional(no->filho[2]);
         fecharEscopo(escopo_de_fora);
         break;
@@ -317,6 +329,8 @@ static void analisarComando(No *no) {
 
     case NO_BREAK:
     case NO_CONTINUE:
+        if (profundidade_laco == 0)
+            erroSemantico(no->linha, "'%s' fora de um laco", no->tipo == NO_BREAK ? "break" : "continue");
         break;
 
     default:
@@ -331,6 +345,7 @@ static void analisarLista(No *lista) {
 
 int analisar(No *programa) {
     num_erros_semanticos = 0;
+    profundidade_laco = 0;
 
     analisarLista(programa);
 

@@ -16,8 +16,6 @@ No *raiz = NULL;            /* o programa inteiro, lido pelo main.c */
 int num_erros = 0;          /* erros lexicos e sintaticos */
 int linha_anterior = 1;     /* linha do token anterior, mantida pelo lexer */
 
-static int profundidade_laco = 0;
-
 static void erroSintatico(int linha, const char *formato, ...);
 }
 
@@ -42,7 +40,7 @@ static void erroSintatico(int linha, const char *formato, ...);
 %token <strValue>   ID           "identificador"
 
 %token INT "int" FLOATKW "float" CHARKW "char" VOID "void"
-%token IF "if" ELSE "else" WHILE "while" FOR "for"
+%token IF "if" ELSE "else" WHILE "while" DO "do" FOR "for"
 %token RETURN "return" BREAK "break" CONTINUE "continue"
 
 %token EQ "==" NEQ "!=" LE "<=" GE ">=" AND "&&" OR "||" INC "++" DEC "--"
@@ -94,14 +92,8 @@ comando:
     | bloco
     | condicional
     | laco
-    | BREAK SEMI {
-          if (profundidade_laco == 0) erroSintatico(@1.first_line, "'break' fora de um laco");
-          $$ = novoNo(NO_BREAK, @1.first_line, NULL, NULL, NULL, NULL);
-      }
-    | CONTINUE SEMI {
-          if (profundidade_laco == 0) erroSintatico(@1.first_line, "'continue' fora de um laco");
-          $$ = novoNo(NO_CONTINUE, @1.first_line, NULL, NULL, NULL, NULL);
-      }
+    | BREAK SEMI              { $$ = novoNo(NO_BREAK, @1.first_line, NULL, NULL, NULL, NULL); }
+    | CONTINUE SEMI           { $$ = novoNo(NO_CONTINUE, @1.first_line, NULL, NULL, NULL, NULL); }
     | RETURN expr_opcional SEMI { $$ = novoNo(NO_RETURN, @1.first_line, $2, NULL, NULL, NULL); }
     | error SEMI              { yyerrok; $$ = NULL; }
     ;
@@ -150,20 +142,11 @@ condicao:
 /* ---------- lacos ---------- */
 
 laco:
-      WHILE condicao
-          { profundidade_laco++; }
-      comando
-          {
-              profundidade_laco--;
-              $$ = novoNo(NO_WHILE, @1.first_line, $2, $4, NULL, NULL);
-          }
-    | FOR LPAREN inicio_for SEMI expr_opcional SEMI expr_opcional RPAREN
-          { profundidade_laco++; }
-      comando
-          {
-              profundidade_laco--;
-              $$ = novoNo(NO_FOR, @1.first_line, $3, $5, $7, $10);
-          }
+      WHILE condicao comando  { $$ = novoNo(NO_WHILE, @1.first_line, $2, $3, NULL, NULL); }
+    | DO comando WHILE condicao SEMI
+                              { $$ = novoNo(NO_DO_WHILE, @1.first_line, $4, $2, NULL, NULL); }
+    | FOR LPAREN inicio_for SEMI expr_opcional SEMI expr_opcional RPAREN comando
+                              { $$ = novoNo(NO_FOR, @1.first_line, $3, $5, $7, $9); }
     ;
 
 inicio_for:

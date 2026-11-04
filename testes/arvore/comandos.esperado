@@ -76,6 +76,12 @@
         cond: (vazio)
         passo: (vazio)
   17    corpo: break
-  19  return
-  19    int 0
+  18  do-while
+  18    corpo: expr
+  18      incdec i-- : int
+  18    cond: binario > : int
+  18      var i : int
+  18      int 0
+  20  return
+  20    int 0
 [codigo de saida: 0]

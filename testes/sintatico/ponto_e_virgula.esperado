@@ -1,4 +1,5 @@
 Erro sintatico na linha 2: esperado ';' antes de 'int'
 Erro sintatico na linha 4: esperado ';' antes de 'identificador'
-testes/sintatico/ponto_e_virgula.c: 2 erro(s) encontrado(s)
+Erro sintatico na linha 6: esperado ';' antes de 'fim do arquivo'
+testes/sintatico/ponto_e_virgula.c: 3 erro(s) encontrado(s)
 [codigo de saida: 1]

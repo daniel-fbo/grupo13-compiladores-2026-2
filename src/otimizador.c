@@ -146,6 +146,11 @@ static No *otimizarComando(No *no) {
         no->filho[1] = otimizarLista(no->filho[1]);
         return no;
 
+    case NO_DO_WHILE:           /* o corpo roda ao menos uma vez: nada some */
+        no->filho[0] = otimizarExpr(no->filho[0]);
+        no->filho[1] = otimizarLista(no->filho[1]);
+        return no;
+
     case NO_FOR:
         if (no->filho[0] != NULL && no->filho[0]->tipo == NO_DECL) no->filho[0] = otimizarLista(no->filho[0]);
         else                                                        no->filho[0] = otimizarOpcional(no->filho[0]);
