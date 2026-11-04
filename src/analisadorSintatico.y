@@ -11,15 +11,12 @@
 
 int yylex(void);
 void yyerror(const char *mensagem);
-int analisar(No *programa);
-int interpretar(No *programa);
-extern FILE *yyin;
 
-int num_erros = 0;
-int linha_anterior = 1;
+No *raiz = NULL;            /* o programa inteiro, lido pelo main.c */
+int num_erros = 0;          /* erros lexicos e sintaticos */
+int linha_anterior = 1;     /* linha do token anterior, mantida pelo lexer */
 
 static int profundidade_laco = 0;
-static No *raiz = NULL;
 
 static void erroSintatico(int linha, const char *formato, ...);
 }
@@ -276,46 +273,5 @@ static int yyreport_syntax_error(const yypcontext_t *ctx) {
                           separador, yysymbol_name(esperados[i]));
     }
     erroSintatico(linha_anterior, "esperado %s antes de '%s'", faltou, lido);
-    return 0;
-}
-
-/* ---------- main ---------- */
-
-int main(int argc, char *argv[]) {
-    const char *nome = "entrada padrao";
-
-    if (argc > 1) {
-        nome = argv[1];
-        yyin = fopen(nome, "r");
-        if (yyin == NULL) {
-            perror(nome);
-            return 1;
-        }
-    }
-
-    yyparse();
-    if (argc > 1) fclose(yyin);
-
-    if (num_erros > 0) {
-        fprintf(stderr, "%s: %d erro(s) encontrado(s)\n", nome, num_erros);
-        liberarArvore(raiz);
-        return 1;
-    }
-
-    num_erros = analisar(raiz);
-    if (num_erros > 0) {
-        fprintf(stderr, "%s: %d erro(s) semantico(s)\n", nome, num_erros);
-        liberarArvore(raiz);
-        return 1;
-    }
-
-    num_erros = interpretar(raiz);
-    liberarArvore(raiz);
-    fflush(stdout);
-
-    if (num_erros > 0) {
-        fprintf(stderr, "%s: %d erro(s) de execucao\n", nome, num_erros);
-        return 1;
-    }
     return 0;
 }

@@ -5,7 +5,8 @@ BIN    = interpretador
 
 PARSER = $(SRC)/analisadorSintatico.tab.c
 LEXER  = $(SRC)/lex.yy.c
-FONTES = $(PARSER) $(LEXER) $(SRC)/ast.c $(SRC)/semantico.c $(SRC)/interpretador.c
+FONTES = $(PARSER) $(LEXER) $(SRC)/ast.c $(SRC)/semantico.c $(SRC)/interpretador.c $(SRC)/main.c
+HEADERS = $(SRC)/ast.h $(SRC)/semantico.h $(SRC)/interpretador.h
 
 EXEMPLOS = variaveis expressoes condicionais loops printf escopo completo
 ERROS    = erro-lexico erro-sintatico erro-semantico erro-execucao
@@ -23,7 +24,7 @@ $(PARSER): $(SRC)/analisadorSintatico.y
 $(LEXER): $(SRC)/analisadorLexico.l $(PARSER)
 	flex -o $@ $<
 
-$(BIN): $(FONTES) $(SRC)/ast.h $(SRC)/semantico.h
+$(BIN): $(FONTES) $(HEADERS)
 	$(CC) $(CFLAGS) -o $@ $(FONTES)
 
 # ---------- um exemplo por vez ----------
@@ -44,6 +45,10 @@ rodar: $(BIN)
 	@test -n "$(ARQ)" || { echo "uso: make rodar ARQ=arquivo.c"; exit 1; }
 	@./$(BIN) $(ARQ)
 
+arvore: $(BIN)
+	@test -n "$(ARQ)" || { echo "uso: make arvore ARQ=arquivo.c"; exit 1; }
+	@./$(BIN) -a $(ARQ)
+
 # ---------- grupos e demonstracao completa ----------
 
 exemplos erros demo: CODIGO = 0
@@ -62,6 +67,7 @@ testes: $(BIN)
 ajuda:
 	@echo "make                  compila o interpretador"
 	@echo "make rodar ARQ=x.c    roda um arquivo qualquer"
+	@echo "make arvore ARQ=x.c   mostra a arvore sintatica do arquivo"
 	@echo "make testes           compara a saida de cada teste com a esperada"
 	@echo "make clean            apaga o que foi gerado"
 	@echo
@@ -77,4 +83,4 @@ ajuda:
 clean:
 	rm -f $(BIN) $(LEXER) $(PARSER) $(PARSER:.c=.h)
 
-.PHONY: all rodar exemplos erros demo testes ajuda clean $(EXEMPLOS) $(ERROS)
+.PHONY: all rodar arvore exemplos erros demo testes ajuda clean $(EXEMPLOS) $(ERROS)

@@ -1,6 +1,8 @@
 #ifndef AST_H
 #define AST_H
 
+#include <stdio.h>
+
 /* ---------- tipos e operadores ---------- */
 
 typedef enum { TIPO_INT, TIPO_FLOAT, TIPO_CHAR } Tipo;
@@ -56,9 +58,10 @@ No *novoIncDec(int linha, char *nome, Operador op, int prefixo);
 No *novoChamada(int linha, char *nome, No *argumentos);
 No *novoDecl(int linha, char *nome, No *valor_inicial);
 
-/* ---------- listas e liberacao ---------- */
+/* ---------- listas, impressao e liberacao ---------- */
 
 No *anexar(No *lista, No *no);
+void imprimirArvore(FILE *saida, No *lista);
 void liberarArvore(No *no);
 
 #endif

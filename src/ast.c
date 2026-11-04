@@ -99,7 +99,7 @@ No *novoDecl(int linha, char *nome, No *valor_inicial) {
     return novoNoComNome(NO_DECL, linha, nome, valor_inicial);
 }
 
-/* ---------- listas e liberacao ---------- */
+/* ---------- listas ---------- */
 
 No *anexar(No *lista, No *no) {
     No *ultimo = lista;
@@ -109,6 +109,106 @@ No *anexar(No *lista, No *no) {
     ultimo->prox = no;
     return lista;
 }
+
+/* ---------- impressao (opcao -a) ---------- */
+
+static const char *NOME_TIPO[] = { "int", "float", "char" };
+
+static const char *SIMBOLO_OP[] = {
+    "+", "-", "*", "/", "%",
+    "==", "!=", "<", ">", "<=", ">=",
+    "&&", "||",
+    "-", "!"
+};
+
+static void imprimirTexto(FILE *saida, const char *texto) {
+    fputc('"', saida);
+    for (const char *c = texto; *c != '\0'; c++) {
+        switch (*c) {
+        case '\n': fputs("\\n", saida);  break;
+        case '\t': fputs("\\t", saida);  break;
+        case '"':  fputs("\\\"", saida); break;
+        case '\\': fputs("\\\\", saida); break;
+        default:   fputc(*c, saida);     break;
+        }
+    }
+    fputc('"', saida);
+}
+
+static void imprimirNo(FILE *saida, No *no, int nivel, const char *papel);
+
+static void imprimirLista(FILE *saida, No *lista, int nivel, const char *papel) {
+    for (No *no = lista; no != NULL; no = no->prox) imprimirNo(saida, no, nivel, papel);
+}
+
+/* um filho com papel ("cond:", "corpo:") ou, se for NULL, a marca de vazio */
+static void imprimirFilho(FILE *saida, No *filho, int nivel, const char *papel) {
+    if (filho != NULL) imprimirLista(saida, filho, nivel, papel);
+    else               fprintf(saida, "%4s  %*s%s (vazio)\n", "", 2 * nivel, "", papel);
+}
+
+/* uma linha por no: "linha  <recuo>[papel] descricao", e os filhos mais para dentro */
+static void imprimirNo(FILE *saida, No *no, int nivel, const char *papel) {
+    const char *tipo = NOME_TIPO[no->tipo_var];
+
+    fprintf(saida, "%4d  %*s", no->linha, 2 * nivel, "");
+    if (papel != NULL) fprintf(saida, "%s ", papel);
+
+    switch (no->tipo) {
+    case NO_INT:      fprintf(saida, "int %d\n", no->valor_int); break;
+    case NO_FLOAT:    fprintf(saida, "float %g\n", no->valor_float); break;
+    case NO_STRING:   fputs("string ", saida); imprimirTexto(saida, no->nome); fputc('\n', saida); break;
+    case NO_VAR:      fprintf(saida, "var %s : %s\n", no->nome, tipo); break;
+    case NO_BINARIO:  fprintf(saida, "binario %s : %s\n", SIMBOLO_OP[no->op], tipo); break;
+    case NO_UNARIO:   fprintf(saida, "unario %s : %s\n", SIMBOLO_OP[no->op], tipo); break;
+    case NO_ATRIB:    fprintf(saida, "atrib %s : %s\n", no->nome, tipo); break;
+    case NO_CHAMADA:  fprintf(saida, "chamada %s : %s\n", no->nome, tipo); break;
+    case NO_DECL:     fprintf(saida, "decl %s %s\n", tipo, no->nome); break;
+    case NO_EXPR_CMD: fputs("expr\n", saida); break;
+    case NO_BLOCO:    fputs("bloco\n", saida); break;
+    case NO_IF:       fputs("if\n", saida); break;
+    case NO_WHILE:    fputs("while\n", saida); break;
+    case NO_FOR:      fputs("for\n", saida); break;
+    case NO_BREAK:    fputs("break\n", saida); break;
+    case NO_CONTINUE: fputs("continue\n", saida); break;
+    case NO_RETURN:   fputs("return\n", saida); break;
+    case NO_INCDEC: {
+        const char *op = no->op == OP_SOMA ? "++" : "--";
+
+        fprintf(saida, "incdec %s%s%s : %s\n", no->prefixo ? op : "", no->nome,
+                no->prefixo ? "" : op, tipo);
+        break;
+    }
+    }
+
+    nivel++;
+    switch (no->tipo) {
+    case NO_IF:
+        imprimirFilho(saida, no->filho[0], nivel, "cond:");
+        imprimirFilho(saida, no->filho[1], nivel, "entao:");
+        if (no->filho[2] != NULL) imprimirFilho(saida, no->filho[2], nivel, "senao:");
+        break;
+    case NO_WHILE:
+        imprimirFilho(saida, no->filho[0], nivel, "cond:");
+        imprimirFilho(saida, no->filho[1], nivel, "corpo:");
+        break;
+    case NO_FOR:
+        imprimirFilho(saida, no->filho[0], nivel, "inicio:");
+        imprimirFilho(saida, no->filho[1], nivel, "cond:");
+        imprimirFilho(saida, no->filho[2], nivel, "passo:");
+        imprimirFilho(saida, no->filho[3], nivel, "corpo:");
+        break;
+    default:            /* demais nos: filhos em ordem, listas inteiras */
+        for (int i = 0; i < MAX_FILHOS; i++) imprimirLista(saida, no->filho[i], nivel, NULL);
+        break;
+    }
+}
+
+void imprimirArvore(FILE *saida, No *lista) {
+    imprimirLista(saida, lista, 0, NULL);
+}
+
+/* ---------- liberacao ---------- */
 
 void liberarArvore(No *no) {
     while (no != NULL) {

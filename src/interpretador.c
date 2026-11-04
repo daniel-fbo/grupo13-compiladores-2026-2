@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "ast.h"
+#include "interpretador.h"
 #include "semantico.h"
 
 /* A analise semantica ja garantiu que toda variavel usada foi declarada, que
