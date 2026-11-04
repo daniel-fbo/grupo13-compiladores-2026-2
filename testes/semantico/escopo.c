@@ -14,4 +14,4 @@ int y = 9;
 printf("%d\n", y);
 
 int w = 5;
-{ int w = w + 1; printf("%d\n", w); }   // o valor inicial usa o w de fora
+{ int w = 2 * w; printf("%d\n", w); }   // como em C, o w da direita ja e o novo

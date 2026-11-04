@@ -241,14 +241,14 @@ static Tipo analisarExpr(No *no) {
 
 static void analisarLista(No *lista);
 
-/* o valor inicial e analisado antes de a variavel existir, como na execucao */
+/* como em C, a variavel ja existe dentro do proprio valor inicial:
+   em "int x = x + 1;" o x da direita e o novo, ainda sem valor */
 static void declarar(No *no) {
     Simbolo *s;
 
-    if (no->filho[0] != NULL) analisarExpr(no->filho[0]);
-
     if (buscar(no->nome, inicio_escopo) != NULL) {
         erroSemantico(no->linha, "variavel '%s' ja foi declarada neste escopo", no->nome);
+        if (no->filho[0] != NULL) analisarExpr(no->filho[0]);
         return;
     }
 
@@ -259,9 +259,13 @@ static void declarar(No *no) {
     }
     s->nome = no->nome;
     s->tipo = no->tipo_var;
-    s->tem_valor = no->filho[0] != NULL;
     s->prox = tabela;
     tabela = s;
+
+    if (no->filho[0] != NULL) {
+        analisarExpr(no->filho[0]);
+        s->tem_valor = 1;
+    }
 }
 
 static void analisarEmEscopo(No *lista) {

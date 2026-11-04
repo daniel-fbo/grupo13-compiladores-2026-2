@@ -62,6 +62,9 @@ demo: exemplos erros
 testes: $(BIN)
 	@sh testes/rodar.sh
 
+conferir: $(BIN)
+	@sh testes/conferir_gcc.sh
+
 # ---------- utilidades ----------
 
 ajuda:
@@ -69,6 +72,7 @@ ajuda:
 	@echo "make rodar ARQ=x.c    roda um arquivo qualquer"
 	@echo "make arvore ARQ=x.c   mostra a arvore sintatica do arquivo"
 	@echo "make testes           compara a saida de cada teste com a esperada"
+	@echo "make conferir         compara a saida dos programas validos com a do gcc"
 	@echo "make clean            apaga o que foi gerado"
 	@echo
 	@echo "um exemplo por vez (mostra o programa e a saida):"
@@ -83,4 +87,4 @@ ajuda:
 clean:
 	rm -f $(BIN) $(LEXER) $(PARSER) $(PARSER:.c=.h)
 
-.PHONY: all rodar arvore exemplos erros demo testes ajuda clean $(EXEMPLOS) $(ERROS)
+.PHONY: all rodar arvore exemplos erros demo testes conferir ajuda clean $(EXEMPLOS) $(ERROS)

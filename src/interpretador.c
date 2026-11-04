@@ -179,22 +179,21 @@ static Valor avaliar(No *no) {
 
 static void executar(No *lista);
 
+/* a variavel entra na tabela antes do valor inicial ser calculado, como em C */
 static void declarar(No *no) {
-    Valor inicial = valorInt(0);
-    Simbolo *s;
+    Simbolo *s = malloc(sizeof(Simbolo));
 
-    if (no->filho[0] != NULL) inicial = avaliar(no->filho[0]);
-
-    s = malloc(sizeof(Simbolo));
     if (s == NULL) {
         perror("sem memoria para a tabela de simbolos");
         exit(1);
     }
     s->nome = no->nome;
     s->tipo = no->tipo_var;
-    s->valor = converter(inicial, no->tipo_var);
+    s->valor = converter(valorInt(0), no->tipo_var);
     s->prox = tabela;
     tabela = s;
+
+    if (no->filho[0] != NULL) s->valor = converter(avaliar(no->filho[0]), no->tipo_var);
 }
 
 /* um comando que e so uma conta ("2 + 3 * 4;") mostra o resultado */
