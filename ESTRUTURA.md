@@ -421,21 +421,27 @@ no `.gitignore`): `src/analisadorSintatico.tab.c`, `src/analisadorSintatico.tab.
 
 ## Planejamento das sprints
 
-O trabalho foi dividido em sprints, cada uma com um objetivo ligado a uma fase do
-interpretador. As datas e os responsáveis estão no histórico de commits.
+O trabalho foi dividido em 12 sprints semanais, de 12/08 a 04/11. Quando uma parte levou
+mais de uma semana, a sprint em que ela foi concluída aparece no resultado.
 
-| Sprint | Período | Objetivo | Entregue | Responsáveis |
-|:---|:---|:---|:---|:---|
-| 1 | 12/08 a 26/08 | Definir o projeto e os tokens | Repositório, definição do projeto (interpretador), lista de lexemas, regras do Flex para palavras reservadas, operadores e literais | Todos |
-| 2 | 27/08 a 11/09 | Fechar o léxico e começar o sintático | Correções no `.l`, primeira versão do `.y` | Anna |
-| 3 | 12/09 a 29/09 | Analisadores completos e infraestrutura | Léxico e sintático prontos, estrutura de arquivos, `Makefile`, primeiros exemplos | Daniel |
-| 4 | 30/09 a 10/10 | Árvore sintática e execução | AST montada pelo parser, `interpretador.c` percorrendo a árvore, exemplos de demonstração no `Makefile` | Daniel, Maria Eduarda |
-| 5 | 11/10 a 03/11 | Semântica, otimização e testes | Análise semântica, `valor.c`, otimizador, `main.c` com `-a` e `-s`, números como em C, testes automáticos por fase | Anna, Maria Eduarda, Matheus, Daniel |
-| 6 | 04/11 | Fechamento | `do`-`while`, `break`/`continue` na semântica, conferência com o gcc, documentação final | Anna, Matheus, Daniel |
+| Sprint | Período | Objetivo | Resultado |
+|:---|:---|:---|:---|
+| 1 | 12/08 a 18/08 | Definir o projeto | Repositório criado; projeto definido como interpretador, em C com Flex e Bison |
+| 2 | 19/08 a 25/08 | Levantar os tokens | Estrutura inicial, lista de lexemas com significados, regras do Flex para palavras reservadas e erro léxico |
+| 3 | 26/08 a 01/09 | Completar o léxico | Regras de operadores e literais, novos tokens, scanner do professor como referência |
+| 4 | 02/09 a 08/09 | Revisar o léxico | Correções no `.l` em andamento, concluídas na sprint 5 |
+| 5 | 09/09 a 15/09 | Começar o sintático | Correções no `.l`, primeira versão do `.y` |
+| 6 | 16/09 a 22/09 | Gramática no Bison | Gramática em andamento, concluída na sprint 7 |
+| 7 | 23/09 a 29/09 | Fechar léxico e sintático | Troca de JavaScript por C, estrutura de arquivos, analisadores prontos, `Makefile` |
+| 8 | 30/09 a 06/10 | Árvore sintática | Nós da AST em andamento, concluídos na sprint 9 |
+| 9 | 07/10 a 13/10 | AST e execução | Parser montando a AST, `interpretador.c`, exemplos por recurso e demonstração no `Makefile` |
+| 10 | 14/10 a 20/10 | Semântica e testes | Análise semântica e testes por fase em andamento, concluídos na sprint 12 |
+| 11 | 21/10 a 27/10 | Otimização | `valor.c`, otimizador e opções `-a`/`-s` em andamento, concluídos na sprint 12 |
+| 12 | 28/10 a 04/11 | Fechamento | Semântica, otimizador, testes por fase, números como em C, `do`-`while`, conferência com o gcc, documentação final |
 
 Ajustes no caminho: a ideia inicial de interpretar um JavaScript simplificado foi trocada
-por um subconjunto de C na sprint 3, para poder conferir o resultado contra o gcc, e a
-checagem de `break`/`continue` saiu do parser para a semântica na sprint 6 (ver
+por um subconjunto de C na sprint 7, para poder conferir o resultado contra o gcc, e a
+checagem de `break`/`continue` saiu do parser para a semântica na sprint 12 (ver
 [problemas](#problemas-encontrados-e-soluções)).
 
 ---
