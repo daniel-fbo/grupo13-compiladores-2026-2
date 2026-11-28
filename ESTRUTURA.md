@@ -19,7 +19,8 @@ que tomamos cada decisão. Como compilar, rodar e demonstrar está no [README.md
 12. [Makefile](#makefile)
 13. [Decisões técnicas](#decisões-técnicas)
 14. [Problemas encontrados e soluções](#problemas-encontrados-e-soluções)
-15. [O que não existe](#o-que-não-existe)
+15. [Planejamento das sprints](#planejamento-das-sprints)
+16. [O que não existe](#o-que-não-existe)
 
 ---
 
@@ -415,6 +416,27 @@ no `.gitignore`): `src/analisadorSintatico.tab.c`, `src/analisadorSintatico.tab.
 | `017` valia 17; em C vale 15. | O lexer lê inteiros com `strtoll(..., 0)`, que segue as regras de C, e rejeita `09`. |
 | Mensagens de erro e saída do programa apareciam fora de ordem. | `fflush(stdout)` antes de cada erro de execução e do resumo final. |
 | O erro de comentário sem fechar apontava a última linha do arquivo. | O lexer guarda a linha em que o `/*` abriu e aponta para ela. |
+
+---
+
+## Planejamento das sprints
+
+O trabalho foi dividido em sprints, cada uma com um objetivo ligado a uma fase do
+interpretador. As datas e os responsáveis estão no histórico de commits.
+
+| Sprint | Período | Objetivo | Entregue | Responsáveis |
+|:---|:---|:---|:---|:---|
+| 1 | 12/08 a 26/08 | Definir o projeto e os tokens | Repositório, definição do projeto (interpretador), lista de lexemas, regras do Flex para palavras reservadas, operadores e literais | Todos |
+| 2 | 27/08 a 11/09 | Fechar o léxico e começar o sintático | Correções no `.l`, primeira versão do `.y` | Anna |
+| 3 | 12/09 a 29/09 | Analisadores completos e infraestrutura | Léxico e sintático prontos, estrutura de arquivos, `Makefile`, primeiros exemplos | Daniel |
+| 4 | 30/09 a 10/10 | Árvore sintática e execução | AST montada pelo parser, `interpretador.c` percorrendo a árvore, exemplos de demonstração no `Makefile` | Daniel, Maria Eduarda |
+| 5 | 11/10 a 03/11 | Semântica, otimização e testes | Análise semântica, `valor.c`, otimizador, `main.c` com `-a` e `-s`, números como em C, testes automáticos por fase | Anna, Maria Eduarda, Matheus, Daniel |
+| 6 | 04/11 | Fechamento | `do`-`while`, `break`/`continue` na semântica, conferência com o gcc, documentação final | Anna, Matheus, Daniel |
+
+Ajustes no caminho: a ideia inicial de interpretar um JavaScript simplificado foi trocada
+por um subconjunto de C na sprint 3, para poder conferir o resultado contra o gcc, e a
+checagem de `break`/`continue` saiu do parser para a semântica na sprint 6 (ver
+[problemas](#problemas-encontrados-e-soluções)).
 
 ---
 

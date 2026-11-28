@@ -104,7 +104,11 @@ na saída, `sh testes/rodar.sh --atualizar` regrava os esperados (confira o `git
 ## Documentação
 
 [ESTRUTURA.md](ESTRUTURA.md) explica cada arquivo e cada fase, a gramática, os lexemas,
-os nós da AST, as decisões técnicas e os problemas que encontramos, com as soluções.
+os nós da AST, as decisões técnicas, os problemas que encontramos (com as soluções) e o
+planejamento das sprints.
+
+[docs/Guia_de_testes_MiniC.pdf](docs/Guia_de_testes_MiniC.pdf) mostra como rodar, ler e
+criar cada tipo de teste, com saídas reais.
 
 ## Integrantes
 
