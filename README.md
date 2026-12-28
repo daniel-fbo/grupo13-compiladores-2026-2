@@ -116,3 +116,9 @@ criar cada tipo de teste, com saídas reais.
 - [Daniel Filipe Borges de Oliveira](https://github.com/daniel-fbo)
 - [Maria Eduarda de Oliveira Gomes](https://github.com/eduarda-ogomes)
 - [Matheus Moretti Soares](https://github.com/Boynic3)
+
+## O que aprendi (Daniel)
+
+- Escrever uma gramática em Bison e montar a árvore sintática (AST) a partir dela.
+- Ligar o analisador léxico, em Flex, ao sintático.
+- Coordenar sprints e integrar as fases feitas por pessoas diferentes.
